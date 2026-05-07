@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><title>MentalCare — Dashboard</title>
+    <th:block th:replace="~{layout :: head}"></th:block>
+</head>
+<body th:replace="~{layout :: body(~{::main})}">
+<main>
+    <div th:if="${sukses}" class="alert alert-success" th:text="${sukses}"></div>
+    <div th:if="${error}"  class="alert alert-danger"  th:text="${error}"></div>
+
+    <h2 style="font-family:Georgia,serif;font-size:22px;margin-bottom:6px;">
+        Selamat datang, <span th:text="${namaUser}">User</span>
+    </h2>
+    <p style="color:#7D6B60;font-size:13px;margin-bottom:24px;">
+        Sistem Manajemen Kesehatan Mental — <span th:text="${role}">Role</span>
+    </p>
+
+    <!-- Statistik -->
+    <div class="grid-3" style="margin-bottom:24px;">
+        <div class="stat-card">
+            <div class="num" th:text="${totalMhs}">0</div>
+            <div class="lbl">Total Mahasiswa</div>
+        </div>
+        <div class="stat-card">
+            <div class="num" th:text="${totalK}">0</div>
+            <div class="lbl">Total Konselor</div>
+        </div>
+        <div class="stat-card">
+            <div class="num" th:text="${totalTes}">0</div>
+            <div class="lbl">Tes Mental</div>
+        </div>
+        <div class="stat-card">
+            <div class="num" th:text="${totalSesi}">0</div>
+            <div class="lbl">Sesi Konseling</div>
+        </div>
+        <div class="stat-card">
+            <div class="num" th:text="${totalLap}">0</div>
+            <div class="lbl">Laporan Mental</div>
+        </div>
+    </div>
+
+    <!-- Panel Mahasiswa: tampilkan data sendiri -->
+    <div th:if="${role == 'MAHASISWA'}">
+        <div class="card">
+            <div class="card-header">📋 Riwayat Tes Mental Saya</div>
+            <table>
+                <tr><th>ID Tes</th><th>Tanggal</th><th>Skor</th><th>Kondisi</th><th>Perlu Konseling?</th></tr>
+                <tr th:each="t : ${daftarTes}">
+                    <td th:text="${t.idTes}"></td>
+                    <td th:text="${#dates.format(t.tanggalTes,'dd MMM yyyy')}"></td>
+                    <td th:text="${t.skor}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${t.kategoriKondisi == 'Normal'} ? 'badge-normal' :
+                                             (${t.kategoriKondisi == 'Ringan'} ? 'badge-ringan' :
+                                             (${t.kategoriKondisi == 'Sedang'} ? 'badge-sedang' : 'badge-berat'))"
+                              th:text="${t.kategoriKondisi}"></span>
+                    </td>
+                    <td th:text="${t.perluKonseling() ? '⚠ Ya' : 'Tidak'}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(daftarTes)}">
+                    <td colspan="5" style="text-align:center;color:#A8978C;">Belum ada riwayat tes.</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <div class="card-header">◎ Riwayat Sesi Konseling Saya</div>
+            <table>
+                <tr><th>ID Sesi</th><th>Konselor</th><th>Tanggal</th><th>Status</th><th>Rekomendasi</th></tr>
+                <tr th:each="s : ${daftarSesi}">
+                    <td th:text="${s.idKonseling}"></td>
+                    <td th:text="${s.namaKonselor}"></td>
+                    <td th:text="${#dates.format(s.tanggal,'dd MMM yyyy')}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${s.status == 'Disetujui'} ? 'badge-disetujui' :
+                                             (${s.status == 'Ditolak'} ? 'badge-ditolak' : 'badge-menunggu')"
+                              th:text="${s.status}"></span>
+                    </td>
+                    <td th:text="${s.rekomendasi}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(daftarSesi)}">
+                    <td colspan="5" style="text-align:center;color:#A8978C;">Belum ada sesi konseling.</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- Quick links -->
+    <div class="card" th:if="${role != 'MAHASISWA'}">
+        <div class="card-header">⚡ Akses Cepat</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a href="/mahasiswa"     class="btn btn-primary">+ Tambah Mahasiswa</a>
+            <a href="/tes-mental"    class="btn btn-navy">✎ Input Tes Mental</a>
+            <a href="/sesi-konseling" class="btn btn-warn">◎ Kelola Sesi</a>
+            <a href="/laporan"       class="btn btn-primary">☰ Generate Laporan</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

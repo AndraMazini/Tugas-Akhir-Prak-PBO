@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MentalCare — Login</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #FAF7F4; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .container { width: 100%; max-width: 420px; }
+        .hero { background: linear-gradient(135deg, #1E0E07, #3D1A10); padding: 40px 36px 32px; text-align: center; border-radius: 12px 12px 0 0; }
+        .hero .icon { font-size: 32px; color: #E8705C; }
+        .hero h1 { font-family: Georgia, serif; font-size: 28px; color: #fff; margin: 8px 0 6px; }
+        .hero p { font-size: 11px; color: #B8A09A; }
+        .hero small { font-size: 10px; color: #7A6060; font-style: italic; }
+        .form-card { background: #fff; padding: 32px 36px; border-radius: 0 0 12px 12px; box-shadow: 0 4px 24px rgba(0,0,0,.08); }
+        .form-card h2 { font-family: Georgia, serif; font-size: 18px; color: #2C1810; margin-bottom: 4px; }
+        .form-card .sub { font-size: 11px; color: #7D6B60; margin-bottom: 24px; }
+        label { display: block; font-size: 11px; color: #7D6B60; margin-bottom: 4px; font-weight: 600; }
+        input[type=text], input[type=password] {
+            width: 100%; padding: 10px 12px; border: 1px solid #E8DDD4; border-radius: 6px;
+            font-size: 13px; color: #2C1810; background: #fff; margin-bottom: 14px;
+        }
+        input:focus { outline: none; border-color: #C0392B; }
+        .btn-primary { width: 100%; padding: 12px; background: #C0392B; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+        .btn-primary:hover { background: #a93226; }
+        .error { color: #C0392B; font-size: 12px; margin-bottom: 12px; }
+        .divider { border: none; border-top: 1px solid #E8DDD4; margin: 20px 0; }
+        .reg-links { font-size: 11px; color: #7D6B60; }
+        .reg-links a { color: #2D4A6B; font-weight: 600; text-decoration: none; margin: 0 4px; }
+        .reg-links a:hover { text-decoration: underline; }
+        .info-box { background: #F2ECF9; border: 1px solid #C4A0E8; border-radius: 6px; padding: 10px 14px; margin-top: 16px; font-size: 11px; color: #6B3FA0; }
+        .info-box code { background: #fff; padding: 1px 5px; border-radius: 3px; font-family: Consolas, monospace; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <div class="icon">✦</div>
+        <h1>MentalCare</h1>
+        <p>Sistem Manajemen Kesehatan Mental Mahasiswa</p>
+        <small>Kelompok 4 · PBO ITENAS 2026</small>
+    </div>
+    <div class="form-card">
+        <h2>Masuk ke Akun Anda</h2>
+        <p class="sub">Gunakan username dan password yang terdaftar</p>
+
+        <div th:if="${error}" class="error" th:text="${error}"></div>
+        <div th:if="${sukses}" style="color:#1D7A3A;font-size:12px;margin-bottom:12px;" th:text="${sukses}"></div>
+
+        <form th:action="@{/login}" method="post">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="username" required autofocus>
+            <label>Password</label>
+            <input type="password" name="password" placeholder="password" required>
+            <button type="submit" class="btn-primary">Masuk →</button>
+        </form>
+
+        <hr class="divider">
+        <div class="reg-links">
+            Belum punya akun?
+            <a href="/register/mahasiswa">Daftar sebagai Mahasiswa</a> ·
+            <a href="/register/psikolog">Daftar sebagai Psikolog</a>
+        </div>
+
+        <div class="info-box">
+            <strong>Demo Login:</strong><br>
+            Admin: <code>admin / admin123</code><br>
+            Psikolog: <code>psikolog / psikolog123</code><br>
+            Mahasiswa: <code>[nama depan lowercase] / mhs123</code>
+        </div>
+    </div>
+</div>
+</body>
+</html>

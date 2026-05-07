@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>MentalCare — Mahasiswa</title></head>
+<body>
+<div th:replace="~{layout :: layout('Mahasiswa', ~{::main})}">
+<main>
+    <div th:if="${sukses}" class="alert alert-success" th:text="${sukses}"></div>
+    <div class="grid-2">
+        <!-- Form Tambah -->
+        <div class="card">
+            <div class="card-header">+ Tambah Mahasiswa Baru</div>
+            <form th:action="@{/mahasiswa/tambah}" method="post">
+                <div class="form-group">
+                    <label>Nama Lengkap *</label>
+                    <input type="text" name="nama" placeholder="Nama lengkap" required>
+                </div>
+                <div class="form-group">
+                    <label>Jurusan *</label>
+                    <input type="text" name="jurusan" placeholder="Jurusan / Program studi" required>
+                </div>
+                <div class="form-group">
+                    <label>Kontak</label>
+                    <input type="text" name="kontak" placeholder="No. HP / Email">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">+ Tambah Mahasiswa</button>
+            </form>
+        </div>
+
+        <!-- Info login -->
+        <div class="card" style="background:#E8EFF6;border-color:#B0C6DC;">
+            <div class="card-header" style="color:#2D4A6B;">ℹ Info Login Mahasiswa</div>
+            <p style="font-size:13px;color:#2D4A6B;line-height:1.7;">
+                Setelah ditambahkan, mahasiswa dapat login dengan:<br>
+                <strong>Username:</strong> nama depan (lowercase)<br>
+                <strong>Password:</strong> <code style="background:#fff;padding:1px 6px;border-radius:3px;">mhs123</code>
+            </p>
+        </div>
+    </div>
+
+    <!-- Tabel -->
+    <div class="card">
+        <div class="card-header">Daftar Mahasiswa</div>
+        <table>
+            <tr>
+                <th>ID</th><th>Nama</th><th>Jurusan</th><th>Kontak</th>
+                <th th:if="${role == 'PSIKOLOG' or role == 'ADMIN'}">Aksi</th>
+            </tr>
+            <tr th:each="m : ${daftarMahasiswa}">
+                <td th:text="${m.idMahasiswa}"></td>
+                <td th:text="${m.nama}"></td>
+                <td th:text="${m.jurusan}"></td>
+                <td th:text="${m.kontak}"></td>
+                <td th:if="${role == 'PSIKOLOG' or role == 'ADMIN'}">
+                    <!-- Edit form inline -->
+                    <form th:action="@{/mahasiswa/edit/{id}(id=${m.idMahasiswa})}" method="post" style="display:inline;">
+                        <input type="hidden" name="nama"    th:value="${m.nama}">
+                        <input type="hidden" name="jurusan" th:value="${m.jurusan}">
+                        <input type="hidden" name="kontak"  th:value="${m.kontak}">
+                    </form>
+                    <a th:href="@{/mahasiswa/hapus/{id}(id=${m.idMahasiswa})}"
+                       class="btn btn-danger"
+                       onclick="return confirm('Hapus mahasiswa ini?')"
+                       style="font-size:11px;padding:4px 10px;">Hapus</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(daftarMahasiswa)}">
+                <td colspan="5" style="text-align:center;color:#A8978C;">Belum ada data mahasiswa.</td>
+            </tr>
+        </table>
+    </div>
+</main>
+</div>
+</body>
+</html>

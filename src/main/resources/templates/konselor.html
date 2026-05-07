@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>MentalCare — Konselor</title></head>
+<body>
+<div th:replace="~{layout :: layout('Konselor', ~{::main})}">
+<main>
+    <div th:if="${sukses}" class="alert alert-success" th:text="${sukses}"></div>
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-header">+ Tambah Konselor Baru</div>
+            <form th:action="@{/konselor/tambah}" method="post">
+                <div class="form-group">
+                    <label>Nama Lengkap *</label>
+                    <input type="text" name="nama" placeholder="Nama konselor" required>
+                </div>
+                <div class="form-group">
+                    <label>Spesialisasi *</label>
+                    <input type="text" name="spesialisasi" placeholder="Bidang spesialisasi" required>
+                </div>
+                <div class="form-group">
+                    <label>Kontak</label>
+                    <input type="text" name="kontak" placeholder="No. HP / Email">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">+ Tambah Konselor</button>
+            </form>
+        </div>
+        <div class="card" style="background:#E8F3EC;border-color:#B8D9C3;">
+            <div class="card-header" style="color:#4A7C59;">ℹ Info</div>
+            <p style="font-size:13px;color:#4A7C59;line-height:1.8;">
+                Konselor yang terdaftar akan muncul sebagai pilihan saat mahasiswa mengajukan sesi konseling.
+            </p>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Daftar Konselor / Psikolog</div>
+        <table>
+            <tr><th>ID</th><th>Nama</th><th>Spesialisasi</th><th>Kontak</th>
+                <th th:if="${role == 'ADMIN' or role == 'PSIKOLOG'}">Aksi</th></tr>
+            <tr th:each="k : ${daftarKonselor}">
+                <td th:text="${k.idKonselor}"></td>
+                <td th:text="${k.nama}"></td>
+                <td th:text="${k.spesialisasi}"></td>
+                <td th:text="${k.kontak}"></td>
+                <td th:if="${role == 'ADMIN' or role == 'PSIKOLOG'}">
+                    <a th:href="@{/konselor/hapus/{id}(id=${k.idKonselor})}"
+                       class="btn btn-danger" style="font-size:11px;padding:4px 10px;"
+                       onclick="return confirm('Hapus konselor ini?')">Hapus</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(daftarKonselor)}">
+                <td colspan="5" style="text-align:center;color:#A8978C;">Belum ada konselor.</td>
+            </tr>
+        </table>
+    </div>
+</main>
+</div>
+</body>
+</html>

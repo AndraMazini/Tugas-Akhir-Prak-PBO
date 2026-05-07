@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>MentalCare — Tes Mental</title></head>
+<body>
+<div th:replace="~{layout :: layout('Tes Mental', ~{::main})}">
+<main>
+    <div th:if="${sukses}" class="alert alert-success" th:text="${sukses}"></div>
+
+    <!-- Form Input (hanya Psikolog) -->
+    <div class="card" th:if="${role == 'PSIKOLOG' or role == 'ADMIN'}">
+        <div class="card-header">✎ Input Tes Mental</div>
+        <form th:action="@{/tes-mental/tambah}" method="post" style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;">
+            <div class="form-group" style="flex:2;min-width:180px;">
+                <label>Pilih Mahasiswa *</label>
+                <select name="idMahasiswa" required>
+                    <option value="">-- Pilih Mahasiswa --</option>
+                    <option th:each="m : ${daftarMahasiswa}"
+                            th:value="${m.idMahasiswa}"
+                            th:text="${m.idMahasiswa + ' - ' + m.nama}"></option>
+                </select>
+            </div>
+            <div class="form-group" style="flex:1;min-width:120px;">
+                <label>Skor (0–100) *</label>
+                <input type="number" name="skor" min="0" max="100" value="75" required>
+            </div>
+            <div style="padding-bottom:12px;">
+                <button type="submit" class="btn btn-primary" style="padding:10px 20px;">+ Catat Tes</button>
+            </div>
+        </form>
+
+        <!-- Legend -->
+        <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;">
+            <span class="badge badge-normal">80–100 Normal</span>
+            <span class="badge badge-ringan">60–79 Ringan</span>
+            <span class="badge badge-sedang">40–59 Sedang</span>
+            <span class="badge badge-berat">0–39 Berat ⚠ Perlu Konseling</span>
+        </div>
+    </div>
+
+    <!-- Tabel Hasil Tes -->
+    <div class="card">
+        <div class="card-header">
+            <span th:if="${role == 'MAHASISWA'}">✎ Riwayat Tes Mental Saya</span>
+            <span th:if="${role != 'MAHASISWA'}">✎ Semua Riwayat Tes Mental</span>
+        </div>
+        <table>
+            <tr>
+                <th>ID Tes</th>
+                <th th:if="${role != 'MAHASISWA'}">Mahasiswa</th>
+                <th>Tanggal</th><th>Skor</th><th>Kondisi</th><th>Perlu Konseling?</th>
+            </tr>
+            <tr th:each="t : ${daftarTes}">
+                <td th:text="${t.idTes}"></td>
+                <td th:if="${role != 'MAHASISWA'}" th:text="${t.namaMahasiswa}"></td>
+                <td th:text="${#dates.format(t.tanggalTes,'dd MMM yyyy HH:mm')}"></td>
+                <td th:text="${t.skor}"></td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${t.kategoriKondisi == 'Normal'} ? 'badge-normal' :
+                                         (${t.kategoriKondisi == 'Ringan'} ? 'badge-ringan' :
+                                         (${t.kategoriKondisi == 'Sedang'} ? 'badge-sedang' : 'badge-berat'))"
+                          th:text="${t.kategoriKondisi}"></span>
+                </td>
+                <td>
+                    <span th:if="${t.perluKonseling()}" style="color:#B03020;font-weight:700;">⚠ Ya</span>
+                    <span th:if="${!t.perluKonseling()}" style="color:#1D7A3A;">Tidak</span>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(daftarTes)}">
+                <td colspan="6" style="text-align:center;color:#A8978C;">Belum ada data tes mental.</td>
+            </tr>
+        </table>
+    </div>
+</main>
+</div>
+</body>
+</html>
