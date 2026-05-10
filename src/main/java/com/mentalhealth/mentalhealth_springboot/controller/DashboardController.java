@@ -11,9 +11,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class DashboardController {
 
-    private final MahasiswaService    mahasiswaService;
-    private final KonselorService     konselorService;
-    private final TesMentalService    tesMentalService;
+    private final MahasiswaService     mahasiswaService;
+    private final KonselorService      konselorService;
+    private final TesMentalService     tesMentalService;
     private final SesiKonselingService sesiService;
     private final LaporanMentalService laporanService;
 
@@ -43,8 +43,9 @@ public class DashboardController {
     //  LOGIN
     // ════════════════════════════════════════════════════════════
     @GetMapping({"/", "/login"})
-    public String loginPage(HttpSession session) {
+    public String loginPage(HttpSession session, Model model) {
         if (isLoggedIn(session)) return "redirect:/dashboard";
+        model.addAttribute("title", "Login - Mental Health App");
         return "login";
     }
 
@@ -65,11 +66,12 @@ public class DashboardController {
             session.setAttribute("namaUser", "Psikolog");
             return "redirect:/dashboard";
         } else {
-            // Cek login mahasiswa: username = nama depan lowercase, password = mhs123
             if (pass.equals("mhs123")) {
                 Mahasiswa found = mahasiswaService.getAll().stream()
+                    .filter(m -> m.getNama() != null && !m.getNama().isEmpty())
                     .filter(m -> m.getNama().split(" ")[0].toLowerCase().equals(user))
                     .findFirst().orElse(null);
+                
                 if (found != null) {
                     session.setAttribute("role",       "MAHASISWA");
                     session.setAttribute("namaUser",   found.getNama());
@@ -89,12 +91,13 @@ public class DashboardController {
     }
 
     // ════════════════════════════════════════════════════════════
-    //  DASHBOARD (home setelah login)
+    //  DASHBOARD
     // ════════════════════════════════════════════════════════════
     @GetMapping("/dashboard")
     public String dashboard(HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
 
+        model.addAttribute("title", "Dashboard Utama");
         model.addAttribute("role",      getRole(session));
         model.addAttribute("namaUser",  session.getAttribute("namaUser"));
         model.addAttribute("totalMhs",  mahasiswaService.count());
@@ -114,11 +117,13 @@ public class DashboardController {
     }
 
     // ════════════════════════════════════════════════════════════
-    //  MAHASISWA CRUD (Admin / Psikolog)
+    //  MAHASISWA CRUD
     // ════════════════════════════════════════════════════════════
     @GetMapping("/mahasiswa")
     public String listMahasiswa(HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
+        
+        model.addAttribute("title", "Manajemen Mahasiswa");
         model.addAttribute("daftarMahasiswa", mahasiswaService.getAll());
         model.addAttribute("newMahasiswa",    new Mahasiswa());
         model.addAttribute("role",            getRole(session));
@@ -127,31 +132,24 @@ public class DashboardController {
     }
 
     @PostMapping("/mahasiswa/tambah")
-    public String tambahMahasiswa(@ModelAttribute Mahasiswa m,
-                                  HttpSession session,
-                                  RedirectAttributes ra) {
+    public String tambahMahasiswa(@ModelAttribute Mahasiswa m, HttpSession session, RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
         mahasiswaService.save(m);
-        ra.addFlashAttribute("sukses", "Mahasiswa \"" + m.getNama() + "\" berhasil ditambahkan.");
+        ra.addFlashAttribute("sukses", "Mahasiswa berhasil ditambahkan.");
         return "redirect:/mahasiswa";
     }
 
     @PostMapping("/mahasiswa/edit/{id}")
-    public String editMahasiswa(@PathVariable Integer id,
-                                @ModelAttribute Mahasiswa m,
-                                HttpSession session,
-                                RedirectAttributes ra) {
+    public String editMahasiswa(@PathVariable Integer id, @ModelAttribute Mahasiswa m, HttpSession session, RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
         m.setIdMahasiswa(id);
         mahasiswaService.save(m);
-        ra.addFlashAttribute("sukses", "Data mahasiswa berhasil diperbarui.");
+        ra.addFlashAttribute("sukses", "Data berhasil diperbarui.");
         return "redirect:/mahasiswa";
     }
 
     @GetMapping("/mahasiswa/hapus/{id}")
-    public String hapusMahasiswa(@PathVariable Integer id,
-                                 HttpSession session,
-                                 RedirectAttributes ra) {
+    public String hapusMahasiswa(@PathVariable Integer id, HttpSession session, RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
         mahasiswaService.deleteById(id);
         ra.addFlashAttribute("sukses", "Mahasiswa berhasil dihapus.");
@@ -159,11 +157,13 @@ public class DashboardController {
     }
 
     // ════════════════════════════════════════════════════════════
-    //  KONSELOR CRUD (Admin / Psikolog)
+    //  KONSELOR CRUD
     // ════════════════════════════════════════════════════════════
     @GetMapping("/konselor")
     public String listKonselor(HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
+        
+        model.addAttribute("title", "Manajemen Konselor");
         model.addAttribute("daftarKonselor", konselorService.getAll());
         model.addAttribute("newKonselor",    new Konselor());
         model.addAttribute("role",           getRole(session));
@@ -172,19 +172,15 @@ public class DashboardController {
     }
 
     @PostMapping("/konselor/tambah")
-    public String tambahKonselor(@ModelAttribute Konselor k,
-                                 HttpSession session,
-                                 RedirectAttributes ra) {
+    public String tambahKonselor(@ModelAttribute Konselor k, HttpSession session, RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
         konselorService.save(k);
-        ra.addFlashAttribute("sukses", "Konselor \"" + k.getNama() + "\" berhasil ditambahkan.");
+        ra.addFlashAttribute("sukses", "Konselor berhasil ditambahkan.");
         return "redirect:/konselor";
     }
 
     @GetMapping("/konselor/hapus/{id}")
-    public String hapusKonselor(@PathVariable Integer id,
-                                HttpSession session,
-                                RedirectAttributes ra) {
+    public String hapusKonselor(@PathVariable Integer id, HttpSession session, RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
         konselorService.deleteById(id);
         ra.addFlashAttribute("sukses", "Konselor berhasil dihapus.");
@@ -197,7 +193,9 @@ public class DashboardController {
     @GetMapping("/tes-mental")
     public String listTesMental(HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
+        
         String role = getRole(session);
+        model.addAttribute("title", "Tes Kesehatan Mental");
         if ("MAHASISWA".equals(role)) {
             Integer idMhs = (Integer) session.getAttribute("idMahasiswa");
             model.addAttribute("daftarTes", tesMentalService.getByMahasiswa(idMhs));
@@ -211,15 +209,10 @@ public class DashboardController {
     }
 
     @PostMapping("/tes-mental/tambah")
-    public String tambahTes(@RequestParam Integer idMahasiswa,
-                            @RequestParam Integer skor,
-                            HttpSession session,
-                            RedirectAttributes ra) {
+    public String tambahTes(@RequestParam Integer idMahasiswa, @RequestParam Integer skor, HttpSession session, RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
         TesMental tes = tesMentalService.buatTes(idMahasiswa, skor);
-        ra.addFlashAttribute("sukses",
-            "Tes mental berhasil dicatat. Kondisi: " + tes.getKategoriKondisi()
-            + (tes.perluKonseling() ? " — ⚠ Disarankan konseling!" : ""));
+        ra.addFlashAttribute("sukses", "Tes mental berhasil dicatat.");
         return "redirect:/tes-mental";
     }
 
@@ -229,7 +222,9 @@ public class DashboardController {
     @GetMapping("/sesi-konseling")
     public String listSesi(HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
+        
         String role = getRole(session);
+        model.addAttribute("title", "Sesi Konseling");
         if ("MAHASISWA".equals(role)) {
             Integer idMhs = (Integer) session.getAttribute("idMahasiswa");
             model.addAttribute("daftarSesi", sesiService.getByMahasiswa(idMhs));
@@ -245,36 +240,18 @@ public class DashboardController {
     }
 
     @PostMapping("/sesi-konseling/ajukan")
-    public String ajukanSesi(@RequestParam Integer idMahasiswa,
-                             @RequestParam Integer idKonselor,
-                             @RequestParam String catatan,
-                             HttpSession session,
-                             RedirectAttributes ra) {
+    public String ajukanSesi(@RequestParam Integer idMahasiswa, @RequestParam Integer idKonselor, @RequestParam String catatan, HttpSession session, RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
-        SesiKonseling sesi = sesiService.ajukan(idMahasiswa, idKonselor, catatan);
-        ra.addFlashAttribute("sukses", "Pengajuan sesi " + sesi.getIdKonseling() + " berhasil dikirim.");
+        sesiService.ajukan(idMahasiswa, idKonselor, catatan);
+        ra.addFlashAttribute("sukses", "Pengajuan berhasil.");
         return "redirect:/sesi-konseling";
     }
 
     @PostMapping("/sesi-konseling/approve/{id}")
-    public String approveSesi(@PathVariable String id,
-                              @RequestParam String status,
-                              HttpSession session,
-                              RedirectAttributes ra) {
+    public String approveSesi(@PathVariable String id, @RequestParam String status, HttpSession session, RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
         sesiService.updateStatus(id, status);
-        ra.addFlashAttribute("sukses", "Sesi " + id + " diubah ke status: " + status);
-        return "redirect:/sesi-konseling";
-    }
-
-    @PostMapping("/sesi-konseling/rekomendasi/{id}")
-    public String simpanRekomendasi(@PathVariable String id,
-                                    @RequestParam String rekomendasi,
-                                    HttpSession session,
-                                    RedirectAttributes ra) {
-        if (!isLoggedIn(session)) return "redirect:/login";
-        sesiService.simpanRekomendasi(id, rekomendasi);
-        ra.addFlashAttribute("sukses", "Rekomendasi untuk sesi " + id + " berhasil disimpan.");
+        ra.addFlashAttribute("sukses", "Status sesi diperbarui.");
         return "redirect:/sesi-konseling";
     }
 
@@ -284,7 +261,9 @@ public class DashboardController {
     @GetMapping("/laporan")
     public String listLaporan(HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
+        
         String role = getRole(session);
+        model.addAttribute("title", "Laporan Kesehatan");
         if ("MAHASISWA".equals(role)) {
             Integer idMhs = (Integer) session.getAttribute("idMahasiswa");
             model.addAttribute("daftarLaporan", laporanService.getByMahasiswa(idMhs));
@@ -298,13 +277,10 @@ public class DashboardController {
     }
 
     @PostMapping("/laporan/generate")
-    public String generateLaporan(@RequestParam Integer idMahasiswa,
-                                  @RequestParam String ringkasan,
-                                  HttpSession session,
-                                  RedirectAttributes ra) {
+    public String generateLaporan(@RequestParam Integer idMahasiswa, @RequestParam String ringkasan, HttpSession session, RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
-        LaporanMental lap = laporanService.generate(idMahasiswa, ringkasan);
-        ra.addFlashAttribute("sukses", "Laporan " + lap.getIdLaporan() + " berhasil di-generate.");
+        laporanService.generate(idMahasiswa, ringkasan);
+        ra.addFlashAttribute("sukses", "Laporan berhasil dibuat.");
         return "redirect:/laporan";
     }
 }

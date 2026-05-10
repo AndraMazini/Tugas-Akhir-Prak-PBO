@@ -1,16 +1,19 @@
 <!DOCTYPE html>
-<html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>MentalCare — Sesi Konseling</title></head>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" 
+      th:replace="~{layout :: layout('Sesi Konseling', ~{::main})}">
+<head>
+    <meta charset="UTF-8">
+    <title>MentalCare — Sesi Konseling</title>
+</head>
 <body>
-<div th:replace="~{layout :: layout('Sesi Konseling', ~{::main})}">
 <main>
     <div th:if="${sukses}" class="alert alert-success" th:text="${sukses}"></div>
 
-    <!-- Mahasiswa: Form Ajukan Sesi -->
     <div class="card" th:if="${role == 'MAHASISWA'}">
         <div class="card-header">◎ Ajukan Sesi Konseling</div>
         <form th:action="@{/sesi-konseling/ajukan}" method="post">
-            <input type="hidden" name="idMahasiswa" th:value="${#session.getAttribute('idMahasiswa')}">
+            <input type="hidden" name="idMahasiswa" th:value="${session.idMahasiswa}">
+            
             <div class="form-group">
                 <label>Pilih Psikolog / Konselor *</label>
                 <select name="idKonselor" required>
@@ -28,7 +31,6 @@
         </form>
     </div>
 
-    <!-- Psikolog: Form Ajukan Manual -->
     <div class="card" th:if="${role == 'PSIKOLOG' or role == 'ADMIN'}">
         <div class="card-header">◎ Tambah Sesi Konseling (Manual)</div>
         <form th:action="@{/sesi-konseling/ajukan}" method="post" style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;">
@@ -56,69 +58,73 @@
         </form>
     </div>
 
-    <!-- Psikolog: Pending approval -->
     <div class="card" th:if="${role == 'PSIKOLOG' or role == 'ADMIN'}">
         <div class="card-header" style="color:#D68910;">◷ Pengajuan Menunggu Approval</div>
         <table>
-            <tr><th>ID Sesi</th><th>Mahasiswa</th><th>Catatan</th><th>Aksi</th></tr>
-            <tr th:each="s : ${pendingSesi}">
-                <td th:text="${s.idKonseling}"></td>
-                <td th:text="${s.namaMahasiswa}"></td>
-                <td th:text="${s.catatan}"></td>
-                <td>
-                    <form th:action="@{/sesi-konseling/approve/{id}(id=${s.idKonseling})}" method="post" style="display:inline;">
-                        <input type="hidden" name="status" value="Disetujui">
-                        <button type="submit" class="btn btn-primary" style="font-size:11px;padding:4px 10px;">✔ Setujui</button>
-                    </form>
-                    <form th:action="@{/sesi-konseling/approve/{id}(id=${s.idKonseling})}" method="post" style="display:inline;">
-                        <input type="hidden" name="status" value="Ditolak">
-                        <button type="submit" class="btn btn-danger" style="font-size:11px;padding:4px 10px;">✕ Tolak</button>
-                    </form>
-                </td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(pendingSesi)}">
-                <td colspan="4" style="text-align:center;color:#A8978C;">Tidak ada pengajuan yang menunggu.</td>
-            </tr>
+            <thead>
+                <tr><th>ID Sesi</th><th>Mahasiswa</th><th>Catatan</th><th>Aksi</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="s : ${pendingSesi}">
+                    <td th:text="${s.idKonseling}"></td>
+                    <td th:text="${s.namaMahasiswa}"></td>
+                    <td th:text="${s.catatan}"></td>
+                    <td>
+                        <form th:action="@{/sesi-konseling/approve/{id}(id=${s.idKonseling})}" method="post" style="display:inline;">
+                            <input type="hidden" name="status" value="Disetujui">
+                            <button type="submit" class="btn btn-primary" style="font-size:11px;padding:4px 10px;">✔ Setujui</button>
+                        </form>
+                        <form th:action="@{/sesi-konseling/approve/{id}(id=${s.idKonseling})}" method="post" style="display:inline;">
+                            <input type="hidden" name="status" value="Ditolak">
+                            <button type="submit" class="btn btn-danger" style="font-size:11px;padding:4px 10px;">✕ Tolak</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(pendingSesi)}">
+                    <td colspan="4" style="text-align:center;color:#A8978C;">Tidak ada pengajuan yang menunggu.</td>
+                </tr>
+            </tbody>
         </table>
     </div>
 
-    <!-- Semua Sesi -->
     <div class="card">
         <div class="card-header">◎ Daftar Sesi Konseling</div>
         <table>
-            <tr>
-                <th>ID Sesi</th><th>Mahasiswa</th><th>Konselor</th>
-                <th>Tanggal</th><th>Status</th><th>Rekomendasi</th>
-                <th th:if="${role == 'PSIKOLOG' or role == 'ADMIN'}">Aksi</th>
-            </tr>
-            <tr th:each="s : ${daftarSesi}">
-                <td th:text="${s.idKonseling}"></td>
-                <td th:text="${s.namaMahasiswa}"></td>
-                <td th:text="${s.namaKonselor}"></td>
-                <td th:text="${#dates.format(s.tanggal,'dd MMM yyyy')}"></td>
-                <td>
-                    <span class="badge"
-                          th:classappend="${s.status == 'Disetujui'} ? 'badge-disetujui' :
-                                         (${s.status == 'Ditolak'} ? 'badge-ditolak' : 'badge-menunggu')"
-                          th:text="${s.status}"></span>
-                </td>
-                <td th:text="${s.rekomendasi}"></td>
-                <td th:if="${role == 'PSIKOLOG' or role == 'ADMIN'}">
-                    <!-- Input rekomendasi -->
-                    <form th:action="@{/sesi-konseling/rekomendasi/{id}(id=${s.idKonseling})}" method="post"
-                          style="display:flex;gap:6px;">
-                        <input type="text" name="rekomendasi" placeholder="Tulis rekomendasi..."
-                               style="width:160px;padding:5px 8px;font-size:11px;">
-                        <button type="submit" class="btn btn-warn" style="font-size:11px;padding:4px 10px;">Simpan</button>
-                    </form>
-                </td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(daftarSesi)}">
-                <td colspan="7" style="text-align:center;color:#A8978C;">Belum ada sesi konseling.</td>
-            </tr>
+            <thead>
+                <tr>
+                    <th>ID Sesi</th><th>Mahasiswa</th><th>Konselor</th>
+                    <th>Tanggal</th><th>Status</th><th>Rekomendasi</th>
+                    <th th:if="${role == 'PSIKOLOG' or role == 'ADMIN'}">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="s : ${daftarSesi}">
+                    <td th:text="${s.idKonseling}"></td>
+                    <td th:text="${s.namaMahasiswa}"></td>
+                    <td th:text="${s.namaKonselor}"></td>
+                    <td th:text="${s.tanggal != null ? #dates.format(s.tanggal,'dd MMM yyyy') : '-'}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${s.status == 'Disetujui'} ? 'badge-disetujui' :
+                                             (${s.status == 'Ditolak'} ? 'badge-ditolak' : 'badge-menunggu')"
+                              th:text="${s.status}"></span>
+                    </td>
+                    <td th:text="${s.rekomendasi}"></td>
+                    <td th:if="${role == 'PSIKOLOG' or role == 'ADMIN'}">
+                        <form th:action="@{/sesi-konseling/rekomendasi/{id}(id=${s.idKonseling})}" method="post"
+                              style="display:flex;gap:6px;">
+                            <input type="text" name="rekomendasi" placeholder="Tulis rekomendasi..."
+                                   style="width:140px;padding:5px 8px;font-size:11px;">
+                            <button type="submit" class="btn btn-warn" style="font-size:11px;padding:4px 10px;">Simpan</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(daftarSesi)}">
+                    <td colspan="7" style="text-align:center;color:#A8978C;">Belum ada sesi konseling.</td>
+                </tr>
+            </tbody>
         </table>
     </div>
 </main>
-</div>
 </body>
 </html>

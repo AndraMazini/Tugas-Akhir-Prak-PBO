@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:replace="${title}">MentalCare</title>
+    <title th:text="${title}">Default Title</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Segoe UI', sans-serif; background: #FAF7F4; color: #2C1810; }
@@ -74,37 +74,38 @@
     </style>
 </head>
 <body>
-<nav class="navbar">
-    <div class="brand">
-        <span class="icon">✦</span>
-        <div>
-            <div class="name">MentalCare</div>
-            <div class="sub">ITENAS 2026</div>
+    <nav class="navbar">
+        <div class="brand">
+            <span class="icon">✦</span>
+            <div>
+                <div class="name">MentalCare</div>
+                <div class="sub">ITENAS 2026</div>
+            </div>
         </div>
-    </div>
-    <nav th:if="${role} != null">
-        <a th:href="@{/dashboard}">Dashboard</a>
-        <a th:if="${role == 'ADMIN' or role == 'PSIKOLOG'}" th:href="@{/mahasiswa}">Mahasiswa</a>
-        <a th:if="${role == 'ADMIN' or role == 'PSIKOLOG'}" th:href="@{/konselor}">Konselor</a>
-        <a th:if="${role != 'ADMIN'}" th:href="@{/tes-mental}">Tes Mental</a>
-        <a th:href="@{/sesi-konseling}">Konseling</a>
-        <a th:href="@{/laporan}">Laporan</a>
+        <nav th:if="${role} != null">
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:if="${role == 'ADMIN' or role == 'PSIKOLOG'}" th:href="@{/mahasiswa}">Mahasiswa</a>
+            <a th:if="${role == 'ADMIN' or role == 'PSIKOLOG'}" th:href="@{/konselor}">Konselor</a>
+            <a th:if="${role != 'ADMIN'}" th:href="@{/tes-mental}">Tes Mental</a>
+            <a th:href="@{/sesi-konseling}">Konseling</a>
+            <a th:href="@{/laporan}">Laporan</a>
+        </nav>
+        <div class="right">
+            <span th:if="${namaUser != null}" class="badge-role"
+                th:classappend="${role == 'ADMIN'} ? 'badge-admin' : (${role == 'PSIKOLOG'} ? 'badge-psikolog' : 'badge-mhs')"
+                th:text="'✦ ' + ${namaUser}">Role</span>
+            <a th:href="@{/logout}" class="btn-logout">Keluar</a>
+        </div>
     </nav>
-    <div class="right">
-        <span class="badge-role"
-              th:classappend="${role == 'ADMIN'} ? 'badge-admin' : (${role == 'PSIKOLOG'} ? 'badge-psikolog' : 'badge-mhs')"
-              th:text="'✦ ' + ${namaUser}">Role</span>
-        <a href="/logout" class="btn-logout">Keluar</a>
+
+    <div class="main">
+        <th:block th:replace="${content}"></th:block>
     </div>
-</nav>
 
-<div class="main" th:replace="${content}">
-    <!-- konten halaman diisi di sini -->
-</div>
-
-<footer class="footer">
-    <span>Data tersimpan ke MySQL — mentalhealth_db</span>
-    <span>MentalCare v6.0 Spring Boot · PBO ITENAS 2026</span>
-</footer>
+    <footer class="footer">
+        <span>Data tersimpan ke MySQL — mentalhealth_db</span>
+        <span>MentalCare v6.0 Spring Boot · PBO ITENAS 2026</span>
+    </footer>
 </body>
+</html>
 </html>
