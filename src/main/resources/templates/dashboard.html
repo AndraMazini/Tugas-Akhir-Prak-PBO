@@ -18,7 +18,7 @@
     </p>
 
     <!-- Statistik -->
-    <div class="grid-3" style="margin-bottom:24px;">
+    <div class="grid-3" style="margin-bottom:24px;"  th:if="${role != 'MAHASISWA'}">
         <div class="stat-card">
             <div class="num" th:text="${totalMhs}">0</div>
             <div class="lbl">Total Mahasiswa</div>

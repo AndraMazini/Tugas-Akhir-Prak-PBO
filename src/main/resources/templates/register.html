@@ -1,0 +1,379 @@
+<!-- ✅ SUDAH BARU -->
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>MentalCare — Daftar Akun</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            background: #F5EFE8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+            font-family: Georgia, serif;
+        }
+
+        /* ── Card utama ──────────────────────────────────────────── */
+        .register-card {
+            width: 100%;
+            max-width: 500px;
+            background: #fff;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 12px 48px rgba(60,20,10,.14);
+        }
+
+        /* ── Header gelap ────────────────────────────────────────── */
+        .reg-header {
+            background: #2B1A12;
+            padding: 32px 40px 26px;
+            text-align: center;
+        }
+        .reg-header .diamond {
+            color: #E07B6A;
+            font-size: 26px;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .reg-header h1 {
+            color: #fff;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: .4px;
+            margin-bottom: 4px;
+        }
+        .reg-header p {
+            color: #B8A89A;
+            font-size: 12.5px;
+            font-family: sans-serif;
+        }
+
+        /* ── Tab Role ────────────────────────────────────────────── */
+        .role-tabs {
+            display: flex;
+            background: #FAF3EE;
+            border-bottom: 2px solid #EDE0D8;
+        }
+        .role-tabs a {
+            flex: 1;
+            text-align: center;
+            padding: 13px 8px;
+            font-family: Georgia, serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #9A837A;
+            text-decoration: none;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all .2s;
+        }
+        .role-tabs a.active {
+            color: #B03A2E;
+            border-bottom-color: #B03A2E;
+            background: #fff;
+        }
+        .role-tabs a:hover:not(.active) {
+            color: #6B3028;
+            background: #F0E8E0;
+        }
+
+        /* ── Form body ───────────────────────────────────────────── */
+        .reg-body {
+            padding: 26px 36px 34px;
+        }
+
+        .reg-body h2 {
+            font-size: 18px;
+            color: #2B1A12;
+            margin-bottom: 3px;
+        }
+        .reg-body .desc {
+            font-family: sans-serif;
+            font-size: 12.5px;
+            color: #7D6B60;
+            margin-bottom: 18px;
+        }
+
+        /* Alert */
+        .alert {
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-family: sans-serif;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+        .alert-danger  { background: #FEF0EE; color: #B03A2E; border: 1px solid #F5C5BE; }
+        .alert-success { background: #EEF7EE; color: #2E7D32; border: 1px solid #B8DFB8; }
+
+        /* Info box psikolog */
+        .info-box {
+            background: #FEF5E7;
+            border: 1px solid #F9C97A;
+            border-radius: 8px;
+            padding: 9px 13px;
+            font-family: sans-serif;
+            font-size: 12px;
+            color: #7D5A20;
+            margin-bottom: 14px;
+        }
+
+        /* Section label */
+        .section-label {
+            font-family: sans-serif;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #A8978C;
+            margin: 18px 0 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #EDE0D8;
+        }
+
+        /* Grid 2 kolom */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* Form group */
+        .fg {
+            margin-bottom: 12px;
+        }
+        .fg label {
+            display: block;
+            font-family: sans-serif;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #5C4033;
+            margin-bottom: 5px;
+        }
+        .fg input,
+        .fg select {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid #DDD0C8;
+            border-radius: 8px;
+            font-family: sans-serif;
+            font-size: 13.5px;
+            color: #2B1A12;
+            background: #fff;
+            transition: border-color .2s, box-shadow .2s;
+            outline: none;
+        }
+        .fg input:focus,
+        .fg select:focus {
+            border-color: #B03A2E;
+            box-shadow: 0 0 0 3px rgba(176,58,46,.09);
+        }
+        .fg input::placeholder { color: #C5AFA8; font-size: 13px; }
+
+        /* Tombol submit */
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #B03A2E;
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            font-family: Georgia, serif;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: .4px;
+            cursor: pointer;
+            margin-top: 22px;
+            transition: background .2s, transform .1s;
+        }
+        .btn-submit:hover  { background: #8E2E24; }
+        .btn-submit:active { transform: scale(.985); }
+
+        /* Link kembali */
+        .back-login {
+            text-align: center;
+            font-family: sans-serif;
+            font-size: 12.5px;
+            color: #7D6B60;
+            margin-top: 16px;
+        }
+        .back-login a {
+            color: #B03A2E;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .back-login a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="register-card">
+
+    <!-- Header -->
+    <div class="reg-header">
+        <span class="diamond">✦</span>
+        <h1>MentalCare</h1>
+        <p>Sistem Manajemen Kesehatan Mental Mahasiswa</p>
+    </div>
+
+    <!-- Tab -->
+    <div class="role-tabs">
+        <a th:href="@{/register/mahasiswa}"
+           th:classappend="${role == 'MAHASISWA'} ? ' active' : ''">🎓 Mahasiswa</a>
+        <a th:href="@{/register/psikolog}"
+           th:classappend="${role == 'PSIKOLOG'} ? ' active' : ''">🧠 Psikolog</a>
+    </div>
+
+    <!-- Body -->
+    <div class="reg-body">
+
+        <h2 th:text="${role == 'MAHASISWA'} ? 'Daftar sebagai Mahasiswa' : 'Daftar sebagai Psikolog'"></h2>
+        <p class="desc" th:text="${role == 'MAHASISWA'}
+            ? 'Isi data diri dan informasi akademik kamu.'
+            : 'Isi data diri dan kredensial profesional kamu.'"></p>
+
+        <!-- Alert error -->
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <!-- ══ FORM MAHASISWA ══════════════════════════════════════ -->
+        <form th:if="${role == 'MAHASISWA'}"
+              th:action="@{/register/mahasiswa}"
+              method="post">
+
+            <p class="section-label">Data Diri</p>
+
+            <div class="fg">
+                <label>Nama Lengkap</label>
+                <input type="text" name="namaLengkap" placeholder="Nama sesuai KTM" required/>
+            </div>
+
+            <div class="grid-2">
+                <div class="fg">
+                    <label>Username <small style="color:#A8978C">(untuk login)</small></label>
+                    <input type="text" name="username" placeholder="kata pertama nama" required/>
+                </div>
+                <div class="fg">
+                    <label>Kontak (WhatsApp)</label>
+                    <input type="text" name="kontak" placeholder="08xxxxxxxxxx"/>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="fg">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="min. 6 karakter" required/>
+                </div>
+                <div class="fg">
+                    <label>Konfirmasi Password</label>
+                    <input type="password" name="konfirmasiPassword" placeholder="ulangi password" required/>
+                </div>
+            </div>
+
+            <p class="section-label">Informasi Akademik</p>
+
+            <div class="grid-2">
+                <div class="fg">
+                    <label>Jurusan</label>
+                    <select name="jurusan" required>
+                        <option value="">-- Pilih --</option>
+                        <option value="Informatika">Informatika</option>
+                        <option value="Teknik Elektro">Teknik Elektro</option>
+                        <option value="Teknik Mesin">Teknik Mesin</option>
+                        <option value="Teknik Sipil">Teknik Sipil</option>
+                        <option value="Teknik Industri">Teknik Industri</option>
+                        <option value="Arsitektur">Arsitektur</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div class="fg">
+                    <label>Semester</label>
+                    <select name="semester">
+                        <option value="">-- Semester --</option>
+                        <option value="1">Semester 1</option>
+                        <option value="2">Semester 2</option>
+                        <option value="3">Semester 3</option>
+                        <option value="4">Semester 4</option>
+                        <option value="5">Semester 5</option>
+                        <option value="6">Semester 6</option>
+                        <option value="7">Semester 7</option>
+                        <option value="8">Semester 8</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Daftar sebagai Mahasiswa →</button>
+        </form>
+
+        <!-- ══ FORM PSIKOLOG ══════════════════════════════════════ -->
+        <form th:if="${role == 'PSIKOLOG'}"
+              th:action="@{/register/psikolog}"
+              method="post">
+
+            <div class="info-box">
+                ⚠ Akun psikolog memerlukan verifikasi Admin sebelum bisa digunakan.
+            </div>
+
+            <p class="section-label">Data Diri</p>
+
+            <div class="fg">
+                <label>Nama Lengkap</label>
+                <input type="text" name="namaLengkap" placeholder="Nama beserta gelar" required/>
+            </div>
+
+            <div class="grid-2">
+                <div class="fg">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="min. 4 karakter" required/>
+                </div>
+                <div class="fg">
+                    <label>Kontak Aktif</label>
+                    <input type="text" name="kontak" placeholder="08xxxxxxxxxx" required/>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="fg">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="min. 6 karakter" required/>
+                </div>
+                <div class="fg">
+                    <label>Konfirmasi Password</label>
+                    <input type="password" name="konfirmasiPassword" placeholder="ulangi password" required/>
+                </div>
+            </div>
+
+            <p class="section-label">Informasi Profesional</p>
+
+            <div class="grid-2">
+                <div class="fg">
+                    <label>Spesialisasi</label>
+                    <select name="spesialisasi" required>
+                        <option value="">-- Pilih --</option>
+                        <option value="Psikologi Klinis">Psikologi Klinis</option>
+                        <option value="Psikologi Pendidikan">Psikologi Pendidikan</option>
+                        <option value="Psikologi Konseling">Psikologi Konseling</option>
+                        <option value="Psikologi Industri">Psikologi Industri</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div class="fg">
+                    <label>Institusi / Tempat Praktik</label>
+                    <input type="text" name="institusi" placeholder="RS / Klinik / Kampus"/>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Daftar sebagai Psikolog →</button>
+        </form>
+
+        <p class="back-login">
+            Sudah punya akun? <a th:href="@{/login}">Masuk di sini</a>
+        </p>
+    </div>
+</div>
+
+</body>
+</html>
